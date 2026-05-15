@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pedido Confirmado — MecaParts</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="mecaparts.css">
+<style>
+  :root {
+    --bg-dark:#0f0f0f; --bg-card:#1a1a1a; --bg-card2:#222;
+    --orange:#ff6b00; --orange-lt:#ff8c33; --orange-dim:rgba(255,107,0,.12);
+    --white:#f0ece4; --gray:#888880; --gray-lt:#555550;
+    --border:rgba(255,107,0,.2); --border-sub:rgba(255,255,255,.07);
+    --green:#27ae60; --green-dim:rgba(39,174,96,.12);
+  }
+  body { font-family:'Barlow',sans-serif; background:var(--bg-dark); color:var(--white); }
+  a { text-decoration:none; color:inherit; }
+
+  /* NAVBAR */
+  .navbar { background:rgba(15,15,15,.97)!important; border-bottom:1px solid var(--border); height:64px; backdrop-filter:blur(8px); }
+  .nav-logo { font-family:'Bebas Neue',sans-serif; font-size:1.5rem; letter-spacing:2px; color:var(--white)!important; display:flex; align-items:center; gap:10px; }
+  .nav-logo span { color:var(--orange); }
+  .logo-icon { width:32px; height:32px; background:var(--orange); border-radius:4px; display:flex; align-items:center; justify-content:center; }
+  .logo-icon svg { width:18px; height:18px; fill:#0f0f0f; }
+  .nav-link { color:var(--gray)!important; font-size:.82rem; font-weight:600; letter-spacing:1.5px; text-transform:uppercase; transition:color .2s; }
+  .nav-link:hover { color:var(--orange)!important; }
+
+  /* STEPS */
+  .steps-bar { background:var(--bg-card2); border-bottom:1px solid var(--border-sub); padding:1rem 0; }
+  .steps { display:flex; align-items:center; justify-content:center; gap:0; }
+  .step { display:flex; align-items:center; gap:.6rem; padding:.5rem 1.5rem; font-size:.82rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(--gray-lt); }
+  .step .step-num { width:28px; height:28px; border-radius:50%; background:var(--bg-card); border:1px solid var(--border-sub); display:flex; align-items:center; justify-content:center; font-size:.8rem; font-weight:700; flex-shrink:0; }
+  .step.done { color:var(--gray); }
+  .step.done .step-num { background:var(--green-dim); border-color:rgba(39,174,96,.4); color:var(--green); }
+  .step-line { width:60px; height:1px; background:var(--green); }
+
+  /* CHECK ANIMADO */
+  .success-icon {
+    width:100px; height:100px; border-radius:50%;
+    background:var(--green-dim); border:3px solid var(--green);
+    display:flex; align-items:center; justify-content:center;
+    font-size:3rem; margin:0 auto 1.5rem;
+    animation:popIn .5s cubic-bezier(.175,.885,.32,1.275) both;
+  }
+  @keyframes popIn { from{transform:scale(0);opacity:0} to{transform:scale(1);opacity:1} }
+
+  /* CARD PRINCIPAL */
+  .confirm-card { background:var(--bg-card); border:1px solid var(--border-sub); border-radius:12px; padding:2.5rem; text-align:center; max-width:680px; margin:0 auto; }
+  .confirm-card h1 { font-family:'Bebas Neue',sans-serif; font-size:2.8rem; letter-spacing:3px; color:var(--green); margin-bottom:.5rem; }
+  .confirm-card .subtitle { font-size:1rem; color:var(--gray); line-height:1.7; max-width:480px; margin:0 auto 2rem; }
+
+  /* NÚMERO DE PEDIDO */
+  .order-num { display:inline-flex; align-items:center; gap:.8rem; background:var(--orange-dim); border:1px solid var(--border); color:var(--orange); padding:.6rem 1.5rem; border-radius:4px; font-family:'Barlow Condensed',sans-serif; font-size:1.1rem; font-weight:700; letter-spacing:1px; margin-bottom:2rem; }
+
+  /* INFO GRID */
+  .info-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:2rem; text-align:left; }
+  .info-box { background:var(--bg-card2); border:1px solid var(--border-sub); border-radius:6px; padding:1.1rem; }
+  .info-box .info-label { font-size:.7rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--gray); margin-bottom:.4rem; }
+  .info-box .info-val { font-size:.95rem; color:var(--white); font-weight:600; }
+  .info-box .info-val.orange { color:var(--orange); font-family:'Bebas Neue',sans-serif; font-size:1.3rem; }
+  .info-box .info-val.green { color:var(--green); }
+
+  /* DETALLE PEDIDO */
+  .order-detail { background:var(--bg-card2); border:1px solid var(--border-sub); border-radius:8px; padding:1.5rem; text-align:left; margin-bottom:2rem; }
+  .order-detail-title { font-family:'Bebas Neue',sans-serif; font-size:1.2rem; letter-spacing:1px; margin-bottom:1rem; padding-bottom:.8rem; border-bottom:1px solid var(--border-sub); }
+  .order-item { display:flex; align-items:center; gap:.9rem; padding:.7rem 0; border-bottom:1px solid var(--border-sub); }
+  .order-item:last-child { border-bottom:none; }
+  .order-item-img { width:44px; height:44px; background:var(--bg-card); border:1px solid var(--border-sub); border-radius:4px; display:flex; align-items:center; justify-content:center; font-size:1.2rem; flex-shrink:0; }
+  .order-item-name { flex:1; font-size:.88rem; font-weight:600; color:var(--white); }
+  .order-item-qty { font-size:.8rem; color:var(--gray); }
+  .order-item-price { font-size:.95rem; color:var(--orange); font-weight:700; }
+  .order-totals { margin-top:1rem; padding-top:1rem; border-top:1px solid var(--border-sub); }
+  .order-totals .row-t { display:flex; justify-content:space-between; font-size:.88rem; color:var(--gray); margin-bottom:.4rem; }
+  .order-totals .row-t.total { color:var(--white); font-weight:700; font-size:1rem; padding-top:.5rem; border-top:1px solid var(--border-sub); margin-top:.4rem; }
+  .order-totals .row-t.total span:last-child { font-family:'Bebas Neue',sans-serif; font-size:1.4rem; color:var(--orange); }
+
+  /* ESTADO ENVÍO */
+  .timeline { display:flex; align-items:flex-start; gap:0; margin-bottom:2rem; }
+  .tl-step { flex:1; text-align:center; position:relative; }
+  .tl-step:not(:last-child)::after { content:''; position:absolute; top:14px; left:50%; width:100%; height:2px; background:var(--border-sub); z-index:0; }
+  .tl-step.done:not(:last-child)::after { background:var(--green); }
+  .tl-dot { width:28px; height:28px; border-radius:50%; border:2px solid var(--border-sub); background:var(--bg-dark); display:flex; align-items:center; justify-content:center; font-size:.7rem; margin:0 auto .5rem; position:relative; z-index:1; }
+  .tl-step.done .tl-dot { background:var(--green-dim); border-color:var(--green); color:var(--green); font-size:.9rem; }
+  .tl-step.active .tl-dot { background:var(--orange-dim); border-color:var(--orange); color:var(--orange); animation:pulse 1.5s infinite; }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 rgba(255,107,0,.4)} 50%{box-shadow:0 0 0 6px rgba(255,107,0,0)} }
+  .tl-label { font-size:.72rem; font-weight:600; letter-spacing:.5px; text-transform:uppercase; color:var(--gray); }
+  .tl-step.done .tl-label,.tl-step.active .tl-label { color:var(--white); }
+
+  /* BOTONES */
+  .btn-primary-mp { background:var(--orange); color:#0f0f0f; border:none; padding:.9rem 2rem; font-family:'Barlow Condensed',sans-serif; font-size:1rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; border-radius:4px; cursor:pointer; transition:background .2s; display:inline-block; }
+  .btn-primary-mp:hover { background:var(--orange-lt); color:#0f0f0f; }
+  .btn-secondary-mp { background:transparent; color:var(--white); border:1px solid rgba(255,255,255,.2); padding:.85rem 2rem; font-family:'Barlow Condensed',sans-serif; font-size:.92rem; font-weight:700; letter-spacing:1px; text-transform:uppercase; border-radius:4px; cursor:pointer; transition:all .2s; display:inline-block; }
+  .btn-secondary-mp:hover { border-color:var(--orange); color:var(--orange); }
+
+  /* FOOTER */
+  footer { background:#0a0a0a; border-top:1px solid var(--border-sub); padding:1.5rem 2rem; margin-top:3rem; }
+  .footer-logo { font-family:'Bebas Neue',sans-serif; font-size:1rem; letter-spacing:2px; color:var(--gray-lt); }
+  .footer-logo span { color:var(--orange); }
+  footer p { font-size:.8rem; color:var(--gray-lt); margin:0; }
+</style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══ -->
+   <nav class="navbar navbar-expand-lg navbar-dark navbar-personalizada">
+
+    <div class="container">
+
+      <!-- Logo -->
+    
+
+       
+
+        MECA<span>PARTS</span>
+
+      </a>
+
+      <!-- Botón Mobile -->
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+
+        <span class="navbar-toggler-icon"></span>
+
+      </button>
+
+      <!-- Contenido -->
+      <div class="collapse navbar-collapse" id="navbarNav">
+
+        <!-- Links -->
+        <ul class="navbar-nav mx-auto">
+
+          <li class="nav-item">
+
+            <a class="nav-link pagina-activa" href="inicio.html">
+              Inicio
+            </a>
+
+          </li>
+
+          <li class="nav-item">
+
+            <a class="nav-link" href="catalogo.html">
+              Catálogo
+            </a>
+
+          </li>
+
+          <li class="nav-item">
+
+            <a class="nav-link" href="carrito.html">
+              Carrito
+            </a>
+
+          </li>
+        </ul>
+
+        <!-- Buscador -->
+        <form class="buscador d-flex">
+          <input type="text" class="form-control" placeholder="Buscar repuestos...">
+          <button class="btn boton-busqueda"> 🔍 </button>
+        </form>
+
+        <!-- Carrito -->
+        <div class="d-flex ms-lg-3 mt-3 mt-lg-0">
+          <button class="btn boton-carrito" onclick="window.location.href='carrito.html'"> 🛒 CARRITO </button>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+
+<!-- STEPS -->
+<div class="steps-bar">
+  <div class="steps">
+    <div class="step done"><div class="step-num">✓</div><span>Carrito</span></div>
+    <div class="step-line"></div>
+    <div class="step done"><div class="step-num">✓</div><span>Envío</span></div>
+    <div class="step-line"></div>
+    <div class="step done"><div class="step-num">✓</div><span>Pago</span></div>
+    <div class="step-line"></div>
+    <div class="step done"><div class="step-num">✓</div><span>Confirmación</span></div>
+  </div>
+</div>
+
+<!-- CONTENIDO -->
+<div class="container py-5">
+  <div class="confirm-card">
+
+    <div class="success-icon">✓</div>
+    <h1>¡GRACIAS POR TU COMPRA!</h1>
+    <p class="subtitle">Tu pedido ha sido confirmado y está siendo procesado. Recibirás un correo electrónico con los detalles y el número de seguimiento en breve.</p>
+
+    <div class="order-num">
+      📦 Pedido: <span id="num-pedido">ORD-20241106-12345</span>
+    </div>
+
+    <!-- Info rápida -->
+    <div class="info-grid">
+      <div class="info-box">
+        <div class="info-label">Total Pagado</div>
+        <div class="info-val orange" id="total-pagado">$135.00</div>
+      </div>
+      <div class="info-box">
+        <div class="info-label">Entrega Estimada</div>
+        <div class="info-val green" id="fecha-entrega">—</div>
+      </div>
+      <div class="info-box">
+        <div class="info-label">Método de Pago</div>
+        <div class="info-val">💳 Tarjeta</div>
+      </div>
+    </div>
+
+    <!-- Timeline de envío -->
+    <div class="timeline">
+      <div class="tl-step done">
+        <div class="tl-dot">✓</div>
+        <div class="tl-label">Pedido<br>Confirmado</div>
+      </div>
+      <div class="tl-step active">
+        <div class="tl-dot">⚙</div>
+        <div class="tl-label">Preparando<br>Pedido</div>
+      </div>
+      <div class="tl-step">
+        <div class="tl-dot">📦</div>
+        <div class="tl-label">En<br>Camino</div>
+      </div>
+      <div class="tl-step">
+        <div class="tl-dot">🏠</div>
+        <div class="tl-label">Entregado</div>
+      </div>
+    </div>
+
+    <!-- Detalle del pedido -->
+    <div class="order-detail">
+      <div class="order-detail-title">Detalle del Pedido</div>
+      <div id="items-confirmacion"></div>
+      <div class="order-totals">
+        <div class="row-t"><span>Subtotal</span><span id="conf-sub">$0.00</span></div>
+        <div class="row-t"><span>Envío</span><span>$10.00</span></div>
+        <div class="row-t total"><span>Total</span><span id="conf-total">$0.00</span></div>
+      </div>
+    </div>
+
+    <!-- Acciones -->
+    <div class="d-flex gap-3 justify-content-center flex-wrap">
+      <a href="catalogo.html" class="btn-primary-mp">← Volver al Catálogo</a>
+      <button class="btn-secondary-mp" onclick="window.print()">🖨️ Imprimir Comprobante</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="d-flex align-items-center justify-content-between">
+  <div class="footer-logo">MECA<span>PARTS</span></div>
+  <p>© 2024 Sistema de Ventas de Mecánica — Todos los derechos reservados</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+// Número de pedido aleatorio
+const num = 'ORD-' + new Date().getFullYear() + String(new Date().getMonth()+1).padStart(2,'0') + String(new Date().getDate()).padStart(2,'0') + '-' + Math.floor(10000+Math.random()*90000);
+document.getElementById('num-pedido').textContent = num;
+
+// Fecha de entrega estimada (+5 días hábiles)
+const fecha = new Date();
+fecha.setDate(fecha.getDate() + 5);
+document.getElementById('fecha-entrega').textContent = fecha.toLocaleDateString('es-CL',{day:'numeric',month:'long',year:'numeric'});
+
+// Recuperar historial de carrito antes de vaciarse
+const carritoGuardado = JSON.parse(localStorage.getItem('mecaparts_ultimo_pedido') || localStorage.getItem('mecaparts_carrito') || '[]');
+
+// Items de demo si no hay datos
+const items = carritoGuardado.length > 0 ? carritoGuardado : [
+  {nombre:'Filtro de Aceite Premium', precio:15.00, cantidad:2},
+  {nombre:'Bujías de Iridio (Set de 4)', precio:25.00, cantidad:3},
+  {nombre:'Limpiaparabrisas Aerodinámico', precio:20.00, cantidad:1},
+];
+
+let sub = 0;
+document.getElementById('items-confirmacion').innerHTML = items.map(i => {
+  sub += i.precio * i.cantidad;
+  return `
+  <div class="order-item">
+    <div class="order-item-img">🔧</div>
+    <div class="order-item-name">${i.nombre}<div class="order-item-qty">x ${i.cantidad}</div></div>
+    <div class="order-item-price">$${(i.precio*i.cantidad).toFixed(2)}</div>
+  </div>`;
+}).join('');
+
+document.getElementById('conf-sub').textContent   = '$' + sub.toFixed(2);
+document.getElementById('conf-total').textContent = '$' + (sub+10).toFixed(2);
+document.getElementById('total-pagado').textContent = '$' + (sub+10).toFixed(2);
+
+// Limpiar carrito
+localStorage.setItem('mecaparts_carrito','[]');
+</script>
+
+<script>
+(function(){
+  const c = JSON.parse(localStorage.getItem('mp_cart')||'[]');
+  const t = c.reduce((s,i)=>s+i.cantidad,0);
+  const b = document.getElementById('cart-count');
+  if(b) b.textContent = t;
+})();
+</script>
+</body>
+</html>
